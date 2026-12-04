@@ -164,7 +164,7 @@ FL3 <- rbind(LD[grouping == GPF, .(chain, day, v = wave_new, series = "In waves"
 g <- ggplot(FL3, aes(day, v + 1, colour = series)) + geom_vline(data = CUTS[, .(d, chain_lab = factor(LAB[chain], LAB))], aes(xintercept = d), colour = COL[["ink2"]], linewidth = 0.3, linetype = "dashed") +
   geom_line(linewidth = 0.4) + facet_wrap(~ chain_lab, ncol = 1) + scale_y_log10(labels = scales::comma) + scale_colour_manual(values = c(COL[["main"]], COL[["ref"]])) +
   scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") + labs(x = NULL, y = "New addresses per day + 1 (log scale)") + THEME_FIG
-ggsave(file.path(DIR_FIG, "waves_2024_with_l1.png"), g, width = 10, height = 7.6, dpi = 200, bg = "white")
+ggsave(file.path(DIR_FIG, "waves_2024_with_l1.pdf"), g, width = FIG_W, height = 6.4, device = cairo_pdf)
 
 # ---- G. The Base March entry effect: dynamics, placebo dates before the cut, delay, persistence ----
 # Daily entry outside waves (long series: 60-day new-address definition, recipient x method groups): y_d = log(new addresses outside waves and not heavy);
@@ -190,18 +190,18 @@ for (t in c(as.integer(cc), as.integer(DL[day - 14L >= LONG_FROM & day + 14L < c
 ES <- rbindlist(ES)
 EST <- merge(ES[placebo == FALSE, .(k, e)], ES[placebo == TRUE, .(placebo_K = .N, lo = quantile(e, 0.05, names = FALSE), hi = quantile(e, 0.95, names = FALSE)), by = k], by = "k")
 cat("## G1. Event study: log entry outside waves, Base minus Ethereum L1, relative to the week before the cut (band: 5th-95th percentile, pre-cut placebo dates)\n"); print(EST)
-# shaded: the 6 low-fee days (k = 0..5); dotted: the day deposits on Base reached a record (event_calendar) and the first day after the low-fee days, labelled
-#   with Base's median fee that day as a multiple of its median over the 6 low-fee days (growthepie daily medians), to one significant digit
+# dashed: the cut; the 6 low-fee days are k = 0..5; dotted: the day deposits on Base reached a record (event_calendar) and the first day after the low-fee days,
+#   labelled with Base's median fee that day as a multiple of its median over the 6 low-fee days (growthepie daily medians), to two significant digits
 FB <- PNL$multichain_daily[chain == "base"]; d5 <- PNL$event_calendar[event %like% "^Base deposits reach a record", date]
 MK <- data.table(k = as.integer(c(d5, cc + 6L) - cc), lab = c(sprintf("%s: record deposits", sub("^0", "", format(d5, "%d %b"))),
-                 sprintf("%s: fee x%g", sub("^0", "", format(cc + 6L, "%d %b")), signif(FB[date == cc + 6L, cost] / FB[date >= cc & date <= cc + 5L, median(cost)], 1))))
-g <- ggplot(EST, aes(k, e)) + annotate("rect", xmin = -0.5, xmax = 5.5, ymin = -Inf, ymax = Inf, fill = COL[["grid"]], alpha = 0.6) +
+                 sprintf("%s: fee \u00d7%g", sub("^0", "", format(cc + 6L, "%d %b")), signif(FB[date == cc + 6L, cost] / FB[date >= cc & date <= cc + 5L, median(cost)], 2))))
+g <- ggplot(EST, aes(k, e)) +
   geom_ribbon(aes(ymin = lo, ymax = hi), fill = COL[["band"]]) + geom_hline(yintercept = 0, colour = COL[["ref"]], linewidth = 0.3) +
   geom_vline(xintercept = -0.5, colour = COL[["ink2"]], linewidth = 0.3, linetype = "dashed") + geom_vline(data = MK, aes(xintercept = k), colour = COL[["ink2"]], linewidth = 0.3, linetype = "dotted") +
-  geom_text(data = MK, aes(x = k, y = Inf, label = lab), vjust = 1.3, hjust = -0.05, size = 2.6, colour = COL[["ink2"]]) +
+  geom_text(data = MK, aes(x = k, y = Inf, label = lab), vjust = 1.3, hjust = -0.05, size = 2.8, colour = COL[["ink2"]]) +
   geom_line(colour = COL[["main"]], linewidth = 0.5) + geom_point(colour = COL[["main"]], size = 1.2) +
-  labs(x = "Days from the Base fee cut (14 Mar 2024; shaded: the six low-fee days)", y = "Log entry outside waves, Base minus Ethereum L1\n(relative to the week before)") + THEME_FIG
-ggsave(file.path(DIR_FIG, "entry_event_study_base_l1.png"), g, width = 7, height = 4, dpi = 200, bg = "white")
+  labs(x = "Days from the Base fee cut (14 Mar 2024; the six low-fee days are days 0 to 5)", y = "Log entry outside waves, Base minus\nEthereum L1, relative to the week before") + THEME_FIG
+ggsave(file.path(DIR_FIG, "entry_event_study_base_l1.pdf"), g, width = FIG_W, height = 3.6, device = cairo_pdf)
 # G2: window ratios against all placebo dates and against pre-cut dates only
 LR <- list()
 for (w in c(6L, 7L, 14L, 28L)) for (v in c("yb", "d")) {
@@ -361,8 +361,8 @@ print(dcast(LDN[day >= as.IDate(EVENTS_MAY$t0[1]) - 14L & day <= as.IDate(EVENTS
 FO <- rbind(OT[reference == "c-14..c-1" & comparison %in% c("none", LONG_CONTROL)])[, panel := factor(fifelse(comparison == "none", "A. Base alone", "B. Base minus Ethereum L1"), c("A. Base alone", "B. Base minus Ethereum L1"))]
 g <- ggplot(FO, aes(k, e)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill = COL[["band"]]) + geom_hline(yintercept = 0, colour = COL[["ref"]], linewidth = 0.3) +
   geom_vline(xintercept = c(-0.5, 1.5), colour = COL[["ink2"]], linewidth = 0.3, linetype = "dashed") + geom_line(colour = COL[["main"]], linewidth = 0.5) + geom_point(colour = COL[["main"]], size = 1.1) +
-  facet_wrap(~ panel, ncol = 2) + labs(x = "Days from the first gas-limit step (28 May 2024; second step on day 2)", y = "Waves per day, relative to the two weeks before") + THEME_FIG
-ggsave(file.path(DIR_FIG, "may_waves_event_study.png"), g, width = 9, height = 3.8, dpi = 200, bg = "white")
+  facet_wrap(~ panel, ncol = 2) + labs(x = "Days from the first gas-limit step (28 May 2024; second step on day 2)", y = "Waves per day, relative\nto the two weeks before") + THEME_FIG
+ggsave(file.path(DIR_FIG, "may_waves_event_study.pdf"), g, width = FIG_W, height = 3.2, device = cairo_pdf)
 fwrite(OT, file.path(DIR_TAB, "may_waves_event_study.csv"))
 
 # ---- K. Hourly counts in the entrant windows ----
@@ -636,18 +636,18 @@ cat("## N5. Base minus Arbitrum in blocks of hours before Arbitrum's cut: the cu
 HH <- HP[win == "march" & as.IDate(hr) >= cc - 6L & as.IDate(hr) <= cc + 1L, .(chain, hr, nonburst, hod = hour(hr), day = as.IDate(hr))]
 HH <- merge(HH[day >= cc - 1L], HH[day < cc, .(lo = min(nonburst), hi = max(nonburst), mid = mean(nonburst)), by = .(chain, hod)], by = c("chain", "hod"))[
   , chain_lab := factor(fifelse(chain == "base", "Base (cut 14 Mar 00:00)", "Arbitrum (cut 14 Mar 15:00)"), c("Base (cut 14 Mar 00:00)", "Arbitrum (cut 14 Mar 15:00)"))]
-g <- ggplot(HH, aes(hr)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill = COL[["band"]]) + geom_line(aes(y = mid, colour = "Mean of the same hour, 8-13 Mar"), linewidth = 0.3) +
+g <- ggplot(HH, aes(hr)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill = COL[["band"]]) + geom_line(aes(y = mid, colour = "Mean of the same hour, 8\u201313 Mar"), linewidth = 0.4) +
   geom_vline(data = EVENTS[t0 < as.POSIXct(cc + 1L, tz = "UTC"), .(t0, chain_lab = factor(fifelse(chain == "base", "Base (cut 14 Mar 00:00)", "Arbitrum (cut 14 Mar 15:00)"),
              c("Base (cut 14 Mar 00:00)", "Arbitrum (cut 14 Mar 15:00)")))], aes(xintercept = t0), colour = COL[["ink2"]], linewidth = 0.3, linetype = "dashed") +
-  geom_line(aes(y = nonburst, colour = "Each hour, 13-15 Mar"), linewidth = 0.5) + facet_wrap(~ chain_lab, ncol = 1, scales = "free_y") + scale_y_continuous(labels = scales::comma) +
-  scale_colour_manual(values = c("Each hour, 13-15 Mar" = COL[["main"]], "Mean of the same hour, 8-13 Mar" = COL[["ref"]])) +
-  scale_x_datetime(date_breaks = "12 hours", date_labels = "%d %b\n%H:00") + labs(x = "Hour (UTC)", y = "Non-burst entrants per hour\n(band: range of the same hour, 8-13 Mar)") + THEME_FIG
+  geom_line(aes(y = nonburst, colour = "Each hour, 13\u201315 Mar"), linewidth = 0.5) + facet_wrap(~ chain_lab, ncol = 1, scales = "free_y") + scale_y_continuous(labels = scales::comma) +
+  scale_colour_manual(values = c("Each hour, 13\u201315 Mar" = COL[["main"]], "Mean of the same hour, 8\u201313 Mar" = COL[["ref"]])) +
+  scale_x_datetime(date_breaks = "12 hours", date_labels = "%d %b\n%H:00") + labs(x = "Hour (UTC)", y = "First-time entrants outside\nwaves per hour (band: range\nof the same hour, 8\u201313 Mar)") + THEME_FIG
 FF <- FQ6[day >= cc - 1L & day <= cc + 1L, .(hr, fee_usd, chain_lab = factor(fifelse(chain == "base", "Base", "Arbitrum"), c("Base", "Arbitrum")))]
 g2 <- ggplot(FF, aes(hr, fee_usd, colour = chain_lab)) + geom_vline(xintercept = EVENTS[t0 < as.POSIXct(cc + 1L, tz = "UTC"), t0], colour = COL[["ink2"]], linewidth = 0.3, linetype = "dashed") +
   geom_line(linewidth = 0.5) + scale_y_log10(breaks = c(0.001, 0.01, 0.1, 1), labels = c("$0.001", "$0.01", "$0.10", "$1")) + scale_colour_manual(values = c(COL[["main"]], COL[["ref"]])) +
   scale_x_datetime(date_breaks = "12 hours", date_labels = "%d %b\n%H:00") + labs(x = "Hour (UTC)", y = "Median fee per tx\n(US$, log scale)", colour = NULL) + THEME_FIG +
   theme(legend.position = "inside", legend.position.inside = c(0.01, 0.03), legend.justification = c(0, 0), legend.background = element_rect(fill = "white", colour = NA))
-ggsave(file.path(DIR_FIG, "cut_day_hours.png"), gridExtra::arrangeGrob(g + labs(x = NULL), g2, ncol = 1, heights = c(2, 1)), width = 9, height = 6.8, dpi = 200, bg = "white")
+ggsave(file.path(DIR_FIG, "cut_day_hours.pdf"), patchwork::wrap_plots(g + labs(x = NULL), g2, ncol = 1, heights = c(2, 1)), width = FIG_W, height = 6.4, device = cairo_pdf)   # wrap_plots aligns the panels' axes
 # N6. First action of Base non-burst window entrants, 6 days before vs after the cut (03-08..13 vs 03-14..19), by 4-byte selector: native or
 #   zero-value transfer; DEX swap (SWAP_SELECTORS); mint or claim (CLAIM_MINT_SELECTORS); token transfer or approval; other contract call. Entrants and funding
 #   entities per day, ratio, share of the rise; and all non-burst entry without the DEX-swap first actions. The selector lists miss most mints and several swap
@@ -720,10 +720,11 @@ U1 <- merge(U1, U1[period == "before, 6 days: 03-08..13", .(chain, ref = median_
 cat("## P1. Median fee per tx by period (median of daily medians, US$) and the log change from the 6 days before the cut\n"); print(U1)
 LABU <- c(base = "Base", optimism = "OP Mainnet", arbitrum = "Arbitrum", ethereum = "Ethereum L1")
 g <- ggplot(FP[, .(date, cost, chain_lab = factor(LABU[chain], LABU))], aes(date, cost, colour = chain_lab, linetype = chain_lab)) +
-  geom_vline(xintercept = as.Date(c(EVENTS$t0[1], EVENTS$t0[3])), colour = COL[["ink2"]], linewidth = 0.3, linetype = "dashed") + geom_line(linewidth = 0.5) +
+  geom_vline(xintercept = as.Date(c(EVENTS$t0[1], EVENTS$t0[3])), colour = COL[["ref"]], linewidth = 0.4) + geom_line(linewidth = 0.5) +
   scale_y_log10(labels = scales::dollar) + scale_colour_manual(values = c(COL[["main"]], COL[["ref"]], COL[["ink2"]], COL[["ink"]])) + scale_linetype_manual(values = c("solid", "solid", "dashed", "dotted")) +
-  labs(x = NULL, y = "Median fee per transaction (US$, log scale)", colour = NULL, linetype = NULL) + THEME_FIG
-ggsave(file.path(DIR_FIG, "fee_daily_march.png"), g, width = 8, height = 4, dpi = 200, bg = "white")
+  scale_x_date(breaks = as.Date(c("2024-02-15", "2024-03-01", "2024-03-15", "2024-04-01", "2024-04-15")), date_labels = "%e %b") +
+  labs(x = NULL, y = "Median fee per transaction\n(US$, log scale)", colour = NULL, linetype = NULL) + THEME_FIG
+ggsave(file.path(DIR_FIG, "fee_daily_march.pdf"), g, width = FIG_W, height = 3.4, device = cairo_pdf)
 # P2. Did the same cut move OP Mainnet? growthepie daily log active addresses, log transactions and log median fee: OP Mainnet minus Ethereum L1, Base minus
 #   L1 and Base minus OP Mainnet; shift over w = 7 and 6 days (c..c+w-1 vs c-w..c-1, c = 03-14) against placebo dates holding no cut day (BADN), pre-cut
 #   (windows end before 03-13) and all dates. Event study of log active addresses for the three pairs as in section G (relative to c-7..c-1; band from pre-cut
@@ -760,8 +761,9 @@ cat("## P2. The March cut on OP Mainnet: shifts of growthepie series, OP Mainnet
 cat("## P2. Event study: log active addresses for the three pairs, relative to the week before the cut (band: 5th-95th percentile, pre-cut placebo dates)\n"); print(dcast(ESU, k ~ pair, value.var = c("e", "lo", "hi")))
 g <- ggplot(ESU[, panel := factor(pair, PAIRS$pair)], aes(k, e)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill = COL[["band"]]) + geom_hline(yintercept = 0, colour = COL[["ref"]], linewidth = 0.3) +
   geom_vline(xintercept = -0.5, colour = COL[["ink2"]], linewidth = 0.3, linetype = "dashed") + geom_line(colour = COL[["main"]], linewidth = 0.5) + geom_point(colour = COL[["main"]], size = 1.1) +
-  facet_wrap(~ panel, ncol = 3) + labs(x = "Days from the Ecotone cut on Base and OP Mainnet (14 Mar 2024)", y = "Log active addresses, difference\n(relative to the week before)") + THEME_FIG
-ggsave(file.path(DIR_FIG, "op_mainnet_event_study.png"), g, width = 10, height = 3.6, dpi = 200, bg = "white")
+  facet_wrap(~ panel, ncol = 3, labeller = label_wrap_gen(width = 18)) + scale_x_continuous(breaks = c(-10, 0, 10)) +
+  labs(x = "Days from the Ecotone cut on Base and OP Mainnet (14 Mar 2024)", y = "Log active addresses, difference\n(relative to the week before)") + THEME_FIG
+ggsave(file.path(DIR_FIG, "op_mainnet_event_study.pdf"), g, width = FIG_W, height = 3.0, device = cairo_pdf)
 # P3. Is Ethereum L1 a flattering comparison? Donor chains: growthepie chains with daily active addresses and fees on every day of LONG_FROM..LONG_END whose
 #   median fee over the 6 low-fee days (03-14..19) fell less than 1 log against the 6 days before, other than Base, OP Mainnet, Arbitrum and L1. Outcome: log
 #   daily active addresses (aggregate, batch accounts included, so this checks the comparison chain, not the primary outcome). 6-day shift at 03-14 (as M2) of

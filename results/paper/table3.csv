@@ -1,12 +1,15 @@
-Characteristic,Burst,Non-burst,Heavy
-"Entrants per day, before -> after","1,617 -> 115,852","17,959 -> 28,928",94 -> 451
-  Ratio,71.7,1.61,4.79
-"Funding entities per day, before -> after","241 -> 3,661","13,063 -> 18,027",50 -> 168
-  Ratio ,15.2,1.38,3.38
+Characteristic,In waves,Outside waves,Heavy
+"Entrants per day, before the cut","1,617","17,959",94
+"Entrants per day, after the cut","115,852","28,928",451
+"Entrants, ratio",71.7,1.61,4.79
+"Funding entities per day, before the cut",241,"13,063",50
+"Funding entities per day, after the cut","3,661","18,027",168
+"Funding entities, ratio",15.2,1.38,3.38
 Share of the added entrants,91%,9%,0.3%
 After the cut: in a funding cluster of 20 or more,95%,30%,64%
-First transaction in a same-block group of 10 or more,73%,6%,4%
-Held by the 10 / 100 largest funding entities,52% / 88%,21% / 28%,56% / 68%
+First transaction in a block with 10 or more others doing the same,73%,6%,4%
+Held by the 10 largest funding entities,52%,21%,56%
+Held by the 100 largest funding entities,88%,28%,68%
 First transaction to the class's most common recipient,88%,8%,12%
 Later months active (of 3),0.02,0.18,0.28
 On the LayerZero provisional Sybil list,0.1%,4.1%,0.3%

@@ -8,7 +8,7 @@
 # Each script writes its printed output to results/logs/<script>.md (via sink) and ends with sessionInfo().
 
 Sys.setenv(TZ = "UTC")   # all times are UTC; set before the packages below load, as some cache the system time zone
-PKGS <- c("here", "data.table", "fixest", "ggplot2", "gridExtra", "nanoparquet", "jsonlite", "yaml", "lubridate", "scales", "DBI", "duckdb", "igraph")
+PKGS <- c("here", "data.table", "fixest", "ggplot2", "patchwork", "nanoparquet", "jsonlite", "yaml", "lubridate", "scales", "DBI", "duckdb", "igraph")
 miss <- PKGS[!vapply(PKGS, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss)) stop("Install missing packages first: install.packages(c(", paste0('"', miss, '"', collapse = ", "), "))")
 suppressPackageStartupMessages({
@@ -73,7 +73,10 @@ LONG_CONTROL <- "ethereum"        # comparison chain for the long series: Ethere
 LONG_CONTROL_SELECTOR <- TRUE     # read L1 call data for the method selector (1.1-1.5 GB a day before Dencun, about 175 GB in all); FALSE: L1 first-action groups by recipient only
 
 # ---- figures: one palette and theme; no titles (captions belong in the paper) ----
-COL <- c(main = "#2a78d6", ref = "#8a8984", ink = "#0b0b0b", ink2 = "#52514e", grid = "#e8e7e2", band = "#dfe6ef")   # treated series, comparison series, text, gridlines, placebo band
+# Figures are saved as vector PDF at the width they print in the paper (FIG_W inches, the INFORMS text width), so text prints at the theme size;
+#   the treated series is dark and the comparison series light, so the two stay apart in greyscale.
+FIG_W <- 6.5
+COL <- c(main = "#1b4f9c", ref = "#a6a5a0", ink = "#0b0b0b", ink2 = "#52514e", grid = "#e8e7e2", band = "#dfe6ef")   # treated series, comparison series, text, gridlines, placebo band
 THEME_FIG <- theme_minimal(base_size = 10) + theme(
   panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = COL[["grid"]], linewidth = 0.3), axis.text = element_text(colour = COL[["ink2"]]),
   axis.title = element_text(colour = COL[["ink"]]), strip.text = element_text(colour = COL[["ink"]], hjust = 0, size = 9.5), legend.position = "bottom",

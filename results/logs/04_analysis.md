@@ -1,5 +1,5 @@
 # 04 analysis
-Run 2026-11-20 16:05:17 UTC
+Run 2026-12-04 17:06:13 UTC
 Entrants: base 1628756; arbitrum 1228511
 A. Base entrants 2024-03-08..2024-03-21: 1169350; in campaign bursts 800751; funded by bursting funders 545793
 ## A. By entry day (Base): concentration of first recipient, method and funder
@@ -1075,12 +1075,12 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 other attached packages:
-[1] jsonlite_2.0.0      ggplot2_4.0.3       fixest_0.14.2       data.table_1.18.6.1 here_1.0.2         
+[1] jsonlite_2.0.0      ggplot2_4.0.4       fixest_0.14.2       data.table_1.18.6.1 here_1.0.2         
 
 loaded via a namespace (and not attached):
- [1] sandwich_3.1-3      generics_0.1.4      dreamerr_1.5.0      lattice_0.23-1      magrittr_2.0.5      grid_4.6.1          estimability_2.0.0  timechange_0.4.0    RColorBrewer_1.1-3  mvtnorm_1.4-2       rprojroot_2.1.1     Matrix_1.7-6       
-[13] DBI_1.3.0           Formula_1.2-6       survival_3.8-12     multcomp_1.4-32     gridExtra_2.3.1     scales_1.4.0        TH.data_1.1-5       stringmagic_1.3.0   textshaping_1.0.5   codetools_0.2-20    numDeriv_2016.8-1.1 duckdb_1.5.6       
-[25] cli_3.6.6           rlang_1.3.0         splines_4.6.1       withr_3.0.3         yaml_2.3.12         otel_0.2.0          tools_4.6.1         coda_0.19-4.1       dplyr_1.2.1         vctrs_0.7.3         R6_2.6.1            zoo_1.9-1          
-[37] lifecycle_1.0.5     emmeans_2.0.4       lubridate_1.9.5     MASS_7.3-66         ragg_1.5.2          pkgconfig_2.0.3     pillar_1.11.1       gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2          systemfonts_1.3.2   nanoparquet_0.5.2  
-[49] tibble_3.3.1        tidyselect_1.2.1    farver_2.1.2        xtable_1.8-8        igraph_2.3.4        nlme_3.1-171        labeling_0.4.3      compiler_4.6.1      S7_0.2.2           
+ [1] sandwich_3.1-3      generics_0.1.4      dreamerr_1.5.0      lattice_0.23-1      magrittr_2.0.5      grid_4.6.1          estimability_2.0.0  timechange_0.4.0    RColorBrewer_1.1-3  mvtnorm_1.5-0       rprojroot_2.1.1     Matrix_1.7-6       
+[13] DBI_1.4.0           Formula_1.2-6       survival_3.8-13     multcomp_1.4-32     scales_1.4.0        TH.data_1.1-5       stringmagic_1.3.0   codetools_0.2-20    numDeriv_2016.8-1.1 duckdb_2.0.1        cli_3.6.6           rlang_1.3.0        
+[25] splines_4.6.1       withr_3.0.3         yaml_2.3.12         otel_0.3.0          tools_4.6.1         coda_0.19-4.1       dplyr_1.2.1         vctrs_0.7.3         R6_2.6.1            zoo_1.9-1           lifecycle_1.0.5     emmeans_2.0.5      
+[37] lubridate_1.9.5     MASS_7.3-66         pkgconfig_2.0.3     pillar_1.11.1       gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2          nanoparquet_0.5.2   tibble_3.3.1        tidyselect_1.2.1    farver_2.1.2        xtable_1.8-8       
+[49] igraph_2.3.4        nlme_3.1-172        patchwork_1.3.2     labeling_0.4.3      compiler_4.6.1      S7_1.0.0           
 ```
